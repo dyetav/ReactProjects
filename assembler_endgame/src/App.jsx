@@ -51,6 +51,7 @@ export default function App() {
     const [word, setWord] = useState("");
     const [languages, setLanguages] = useState(initialLanguages)
     const [counterFailures, setCounterFailures] = useState(0);
+    const [guessedLetters, setGuessedLetters] = useState([]);
 
     const keyboardRows = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ"];
 
@@ -76,16 +77,13 @@ export default function App() {
         setLanguages(initialLanguages);
         initialize(setWord, setHiddenWord)
         setCounterFailures(0)
-
+        setGuessedLetters([])
     }
 
-    
-    const handleLetterClick = (letter, e) => {
+    const handleLetterClick = (letter) => {
+        setGuessedLetters(prev => [...prev, letter]);
         if (word.includes(letter)) {
             setHiddenWord(modifyHiddenWord(word, hiddenWord, letter))
-            e.target.classList.remove("bg-amber-400")
-            e.target.classList.remove("hover:bg-amber-300")
-            e.target.classList.add("bg-green-500")
         } else {
             setLanguages(prev => {
                 let newLanguages = []
@@ -99,12 +97,14 @@ export default function App() {
                 return newLanguages;
             })
             setCounterFailures(prev => prev + 1);
-            e.target.classList.remove("bg-amber-400")
-            e.target.classList.remove("hover:bg-amber-300")
-            e.target.classList.add("bg-red-500")
         }
     }
-    
+
+    const getLetterStatus = (letter) => {
+        if (!guessedLetters.includes(letter)) return "";
+        return word.includes(letter) ? "bg-green-500" : "bg-red-500";
+    }
+
     return (
         <>
             <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center">
@@ -148,12 +148,13 @@ export default function App() {
                                 <div key={index} className="flex gap-2.5">
                                     {
                                         row.split('').map((letter) => {
+                                            const letterStatus = getLetterStatus(letter);
                                             return (
-                                                <button 
-                                                    key={letter} 
-                                                    className="w-9 h-9 rounded-md bg-amber-400 font-bold text-black hover:bg-amber-300 cursor-pointer"
-                                                    onClick={(e) => handleLetterClick(letter, e)}
-                                                    disabled={gameOver || gameOverWin}
+                                                <button
+                                                    key={letter}
+                                                    className={`w-9 h-9 rounded-md font-bold text-black cursor-pointer ${letterStatus || "bg-amber-400 hover:bg-amber-300"}`}
+                                                    onClick={() => handleLetterClick(letter)}
+                                                    disabled={gameOver || gameOverWin || guessedLetters.includes(letter)}
                                                 >
                                                     {letter}
                                                 </button>
