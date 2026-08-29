@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react'
+import Languages from './components/Languages';
+import HiddenWord from './components/HiddenWord';
+import AvailableLetters from './components/AvailableLetters';
+import ResetButton from './components/ResetButton';
+import Header from './components/Header';
+import BackgroundMessage from './components/BackgroundMessage';
 
 function createWord() {
     const words = ["READING", "COMPUTER", "TELEPHONE", "SYSTEM"]
@@ -53,7 +59,7 @@ export default function App() {
     const [counterFailures, setCounterFailures] = useState(0);
     const [guessedLetters, setGuessedLetters] = useState([]);
 
-    const keyboardRows = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ"];
+    
 
     const gameOver = counterFailures >= (languages.length - 1);
     const gameOverWin = wordFound(hiddenWord);
@@ -100,73 +106,15 @@ export default function App() {
         }
     }
 
-    const getLetterStatus = (letter) => {
-        if (!guessedLetters.includes(letter)) return "";
-        return word.includes(letter) ? "bg-green-500" : "bg-red-500";
-    }
-
     return (
         <>
             <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center">
-                <div className="text-2xl font-bold text-white">
-                    <h1>Assembly: Endgame</h1>
-                </div>
-                <p className="font-bold text-gray-400 px-8">Guess the word within 8 attempts to keep the programming world safe from Assembly</p>
-                {
-                    (gameOver || gameOverWin) && (
-                        <div className={backgroundMessage}>
-                            <div className="">{message}</div>
-                        </div>
-                    )
-                }
-                <div className="flex flex-wrap justify-center gap-2 max-w-sm mt-12">
-                    {
-                        languages.map( lang => {
-                            return (
-                                <div 
-                                    key={lang.name} 
-                                    className={"p-2 rounded-sm " + (lang.disabled ? "opacity-25 " : "opacity-100 ") + lang.color }
-                                >
-                                    {lang.name}
-                                </div>
-                            )
-                        })
-                    }
-                </div>
-                <div className="flex gap-2 mt-12">
-                    {
-                        hiddenWord.split('').map( (letter, index) => {
-                            return <div key={index} className="w-9 h-11 border-b-4 border-slate-500 flex items-center justify-center text-lg font-bold text-white uppercase">{letter}</div>
-                        })
-                    }
-                </div>
-
-                <div className="flex flex-col items-center gap-2 mt-12">
-                    {
-                        keyboardRows.map((row, index) => {
-                            return (
-                                <div key={index} className="flex gap-2.5">
-                                    {
-                                        row.split('').map((letter) => {
-                                            const letterStatus = getLetterStatus(letter);
-                                            return (
-                                                <button
-                                                    key={letter}
-                                                    className={`w-9 h-9 rounded-md font-bold text-black cursor-pointer ${letterStatus || "bg-amber-400 hover:bg-amber-300"}`}
-                                                    onClick={() => handleLetterClick(letter)}
-                                                    disabled={gameOver || gameOverWin || guessedLetters.includes(letter)}
-                                                >
-                                                    {letter}
-                                                </button>
-                                            )
-                                        })
-                                    }
-                                </div>
-                            )
-                        })
-                    }
-                </div>
-                <button className="mt-4 w-20 h-10 rounded-md bg-cyan-200 font-bold text-black hover:bg-cyan-50" onClick={handleReset}>Reset</button>
+                <Header />
+                <BackgroundMessage gameOver={gameOver} gameOverWin={gameOverWin} backgroundMessage={backgroundMessage} message={message}/>
+                <Languages languages={languages} />
+                <HiddenWord hiddenWord={hiddenWord} />
+                <AvailableLetters wholeWord={word} guessedLetters={guessedLetters} gameOver={gameOver} gameOverWin={gameOverWin} handleLetterClick={handleLetterClick}/>
+                <ResetButton onClickResetButton={handleReset} />
             </div>
         </>
         
