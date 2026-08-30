@@ -1,16 +1,94 @@
-# React + Vite
+# Assembly: Endgame
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A hangman-style word-guessing game built with React, Vite, and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Game description
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Guess the hidden word one letter at a time before you run out of attempts.
 
-## React Compiler
+- A random word is picked from a fixed word list at the start of each game.
+- The word is displayed as a row of blank slots; correctly guessed letters are revealed in place.
+- Below the word, an on-screen keyboard (A–Z) lets you pick letters. Each letter can only be guessed once — it turns green if it's in the word, red if it isn't.
+- Every wrong guess "loses" one programming language from the language list, shown fading out one by one.
+- **You win** once every letter in the word has been revealed.
+- **You lose** once wrong guesses exhaust the language list (one fewer wrong guess allowed than there are languages).
+- A **Reset** button starts a brand new round with a fresh random word.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How to run the application
 
-## Expanding the Oxlint configuration
+Requires [Node.js](https://nodejs.org/).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+# install dependencies
+npm install
+
+# start the dev server (with hot reload)
+npm run dev
+
+# lint the project
+npm run lint
+
+# build for production
+npm run build
+
+# preview the production build locally
+npm run preview
+```
+
+The dev server prints a local URL (typically `http://localhost:5173`) to open in your browser.
+
+## API documentation
+
+This is a fully client-side app — there is no backend/REST API. "API" here refers to the props each component accepts.
+
+### `App`
+
+Top-level component. Owns all game state via a single `useReducer` (word, hidden word, guessed letters, failed-guess count) and renders every other component below.
+
+### `Header`
+
+Static title and instructions banner. Takes no props.
+
+### `BackgroundMessage`
+
+Displays the win/lose banner.
+
+| Prop     | Type   | Description                                              |
+|----------|--------|------------------------------------------------------------|
+| `status` | string | Current game status: `"playing"`, `"win"`, or `"lost"`.     |
+
+### `Languages`
+
+Renders the list of programming languages, fading out one per wrong guess.
+
+| Prop              | Type                                    | Description                                          |
+|-------------------|-----------------------------------------|-------------------------------------------------------|
+| `languages`        | `{ name: string, color: string }[]`     | Full, fixed list of languages to display.              |
+| `counterFailures`  | number                                  | Number of wrong guesses so far; determines how many languages are shown as disabled. |
+
+### `HiddenWord`
+
+Renders the word as a row of blank/revealed letter slots.
+
+| Prop         | Type   | Description                                                        |
+|--------------|--------|----------------------------------------------------------------------|
+| `hiddenWord` | string | The word with unguessed letters replaced by spaces, e.g. `"C  "`.     |
+
+### `AvailableLetters`
+
+Renders the on-screen A–Z keyboard.
+
+| Prop                | Type       | Description                                                              |
+|---------------------|------------|-----------------------------------------------------------------------------|
+| `wholeWord`          | string     | The full secret word, used to color a guessed letter green or red.          |
+| `guessedLetters`     | string[]   | Letters guessed so far.                                                     |
+| `status`             | string     | Current game status: `"playing"`, `"win"`, or `"lost"`. Disables all keys when not `"playing"`. |
+| `handleLetterClick`  | function   | Callback invoked with the clicked letter, e.g. `handleLetterClick("A")`.     |
+
+### `ResetButton`
+
+Renders the Reset button.
+
+| Prop                  | Type     | Description                          |
+|-----------------------|----------|---------------------------------------|
+| `onClickResetButton`  | function | Callback invoked on click to start a new round. |
