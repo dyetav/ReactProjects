@@ -1,10 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useReducer } from 'react'
 import Languages from './components/Languages';
 import HiddenWord from './components/HiddenWord';
 import AvailableLetters from './components/AvailableLetters';
 import ResetButton from './components/ResetButton';
 import Header from './components/Header';
 import BackgroundMessage from './components/BackgroundMessage';
+
+const LANGUAGES = [
+    { name: "HTML", color: "bg-orange-600" },
+    { name: "CSS", color: "bg-blue-600 text-white" },
+    { name: "Javascript", color: "bg-yellow-400 text-black" },
+    { name: "React", color: "bg-sky-500" },
+    { name: "Typescript", color: "bg-blue-700 text-white" },
+    { name: "Node.js", color: "bg-green-600" },
+    { name: "Python", color: "bg-indigo-500" },
+    { name: "Ruby", color: "bg-red-600 text-white" },
+    { name: "Assembly", color: "bg-gray-600 text-white" },
+];
 
 function createWord() {
     const words = ["READING", "COMPUTER", "TELEPHONE", "SYSTEM"]
@@ -33,75 +45,45 @@ function wordFound(hiddenWord) {
     return countSpaces == 0;
 }
 
-function initialize(setWord, setHiddenWord) {
-    const [createdWord, hiddenCreatedWord] = createWord();
-    setWord(createdWord)
-    setHiddenWord(hiddenCreatedWord);
+function createInitialState() {
+    const [word, hiddenWord] = createWord();
+    return { word, hiddenWord, counterFailures: 0, guessedLetters: [] };
+}
+
+function gameReducer(state, action) {
+    switch (action.type) {
+        case 'GUESS_LETTER': {
+            const { letter } = action;
+            const guessedLetters = [...state.guessedLetters, letter];
+            if (state.word.includes(letter)) {
+                return { ...state, guessedLetters, hiddenWord: modifyHiddenWord(state.word, state.hiddenWord, letter) };
+            }
+            return { ...state, guessedLetters, counterFailures: state.counterFailures + 1 };
+        }
+        case 'RESET':
+            return createInitialState();
+        default:
+            return state;
+    }
 }
 
 export default function App() {
 
-    const initialLanguages = [
-        { name: "HTML", color: "bg-orange-600", disabled: false },
-        { name: "CSS", color: "bg-blue-600 text-white", disabled: false },
-        { name: "Javascript", color: "bg-yellow-400 text-black", disabled: false },
-        { name: "React", color: "bg-sky-500", disabled: false },
-        { name: "Typescript", color: "bg-blue-700 text-white", disabled: false },
-        { name: "Node.js", color: "bg-green-600", disabled: false },
-        { name: "Python", color: "bg-indigo-500", disabled: false },
-        { name: "Ruby", color: "bg-red-600 text-white", disabled: false },
-        { name: "Assembly", color: "bg-gray-600 text-white", disabled: false },
-    ];
+    const [{ word, hiddenWord, counterFailures, guessedLetters }, dispatch] = useReducer(gameReducer, undefined, createInitialState);
 
-    const [hiddenWord, setHiddenWord] = useState("");
-    const [word, setWord] = useState("");
-    const [languages, setLanguages] = useState(initialLanguages)
-    const [counterFailures, setCounterFailures] = useState(0);
-    const [guessedLetters, setGuessedLetters] = useState([]);
-
-    
-
-    const gameOver = counterFailures >= (languages.length - 1);
+    const gameOver = counterFailures >= (LANGUAGES.length - 1);
     const gameOverWin = wordFound(hiddenWord);
     const status = gameOver ? "lost" : (gameOverWin ? "win" : "playing");
 
-    useEffect(() => {
-        initialize(setWord, setHiddenWord)
-    }, [])
+    const handleReset = () => dispatch({ type: 'RESET' });
 
-    
-    const handleReset = () => {
-        setLanguages(initialLanguages);
-        initialize(setWord, setHiddenWord)
-        setCounterFailures(0)
-        setGuessedLetters([])
-    }
-
-    const handleLetterClick = (letter) => {
-        setGuessedLetters(prev => [...prev, letter]);
-        if (word.includes(letter)) {
-            setHiddenWord(modifyHiddenWord(word, hiddenWord, letter))
-        } else {
-            setLanguages(prev => {
-                let newLanguages = []
-                for (let i = 0; i < prev.length; i++) {
-                    if (i <= counterFailures) {
-                        newLanguages.push({...prev[i], disabled: true});
-                    } else {
-                        newLanguages.push({...prev[i]});
-                    }
-                }
-                return newLanguages;
-            })
-            setCounterFailures(prev => prev + 1);
-        }
-    }
+    const handleLetterClick = (letter) => dispatch({ type: 'GUESS_LETTER', letter });
 
     return (
         <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center">
             <Header />
             <BackgroundMessage status={status} />
-            <Languages languages={languages} />
+            <Languages languages={LANGUAGES} counterFailures={counterFailures} />
             <HiddenWord hiddenWord={hiddenWord} />
             <AvailableLetters wholeWord={word} guessedLetters={guessedLetters} status={status} handleLetterClick={handleLetterClick}/>
             <ResetButton onClickResetButton={handleReset} />
