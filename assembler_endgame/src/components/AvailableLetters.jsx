@@ -1,4 +1,4 @@
-export default function AvailableLetters({wholeWord, guessedLetters, gameOver, gameOverWin, handleLetterClick}) {
+export default function AvailableLetters({wholeWord, guessedLetters, status, handleLetterClick}) {
     const keyboardRows = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ"];
 
     const getLetterStatus = (letter) => {
@@ -20,7 +20,7 @@ export default function AvailableLetters({wholeWord, guessedLetters, gameOver, g
                                             key={letter}
                                             className={`w-9 h-9 rounded-md font-bold text-black cursor-pointer ${letterStatus || "bg-amber-400 hover:bg-amber-300"}`}
                                             onClick={() => handleLetterClick(letter)}
-                                            disabled={gameOver || gameOverWin || guessedLetters.includes(letter)}
+                                            disabled={status !== "playing" || guessedLetters.includes(letter)}
                                         >
                                             {letter}
                                         </button>

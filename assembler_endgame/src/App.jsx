@@ -63,22 +63,13 @@ export default function App() {
 
     const gameOver = counterFailures >= (languages.length - 1);
     const gameOverWin = wordFound(hiddenWord);
+    const status = gameOver ? "lost" : (gameOverWin ? "win" : "playing");
 
     useEffect(() => {
         initialize(setWord, setHiddenWord)
     }, [])
 
-    let backgroundMessageColor = "";
-    let message = "";
-    if (gameOver) {
-        backgroundMessageColor = "bg-red-400 text-white"
-        message = "You lose !" 
-    } else if (gameOverWin) {
-        backgroundMessageColor = "bg-green-400 text-white"
-        message = "YOU WIN !!!"
-    }
-    let backgroundMessage = `h-12 w-96 ${backgroundMessageColor} rounded-sm flex flex-col justify-center items-center my-8`;
-
+    
     const handleReset = () => {
         setLanguages(initialLanguages);
         initialize(setWord, setHiddenWord)
@@ -107,16 +98,14 @@ export default function App() {
     }
 
     return (
-        <>
-            <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center">
-                <Header />
-                <BackgroundMessage gameOver={gameOver} gameOverWin={gameOverWin} backgroundMessage={backgroundMessage} message={message}/>
-                <Languages languages={languages} />
-                <HiddenWord hiddenWord={hiddenWord} />
-                <AvailableLetters wholeWord={word} guessedLetters={guessedLetters} gameOver={gameOver} gameOverWin={gameOverWin} handleLetterClick={handleLetterClick}/>
-                <ResetButton onClickResetButton={handleReset} />
-            </div>
-        </>
+        <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center">
+            <Header />
+            <BackgroundMessage status={status} />
+            <Languages languages={languages} />
+            <HiddenWord hiddenWord={hiddenWord} />
+            <AvailableLetters wholeWord={word} guessedLetters={guessedLetters} status={status} handleLetterClick={handleLetterClick}/>
+            <ResetButton onClickResetButton={handleReset} />
+        </div>
         
     )
 }
